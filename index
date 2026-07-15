@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Jaispinner</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe, #f0fdf4);
+      color: #1e293b;
+    }
+
+    .container {
+      width: min(1250px, 100%);
+      margin: auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .subtitle {
+      margin: 0 0 25px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 230px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    textarea:focus,
+    input:focus {
+      border-color: #2563eb;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .group-name-list {
+      display: grid;
+      gap: 8px;
+      max-height: 230px;
+      padding-right: 4px;
+      overflow-y: auto;
+    }
+
+    .group-name-item {
+      display: grid;
+      grid-template-columns: 35px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .group-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      color: white;
+      background: #2563eb;
+      font-weight: bold;
+    }
+
+    .help-text {
+      display: block;
+      margin-top: 7px;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .button-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .btn-create {
+      color: white;
+      background: #2563eb;
+    }
+
+    .btn-spin {
+      color: white;
+      background: #16a34a;
+    }
+
+    .btn-all {
+      color: white;
+      background: #9333ea;
+    }
+
+    .btn-reset {
+      color: white;
+      background: #ef4444;
+    }
+
+    .spinner-area {
+      text-align: center;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: min(620px, 100%);
+      margin: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .status {
+      min-height: 60px;
+      margin-top: 15px;
+      padding: 14px;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      background: #eff6ff;
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .winner {
+      color: #15803d;
+      font-size: 22px;
+    }
+
+    .remaining-info {
+      margin-top: 10px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .result-section {
+      margin-top: 25px;
+    }
+
+    .result-section h2 {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .groups-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+    }
+
+    .group-card {
+      overflow: hidden;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+    }
+
+    .group-title {
+      padding: 13px;
+      color: white;
+      text-align: center;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .group-card ol {
+      min-height: 80px;
+      margin: 0;
+      padding: 15px 15px 15px 45px;
+    }
+
+    .group-card li {
+      margin-bottom: 8px;
+      padding: 5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .empty-text {
+      padding: 22px;
+      text-align: center;
+      color: #94a3b8;
+    }
+
+    .counter {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #475569;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 850px) {
+      body {
+        padding: 12px;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      textarea {
+        min-height: 180px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>Jayspinner</h1>
+
+    <p class="subtitle">
+      Masukkan nama peserta, ubah nama kelompok, lalu klik PUTAR pada spinner.
+    </p>
+
+    <div class="main-layout">
+
+      <div class="panel">
+
+        <div class="form-group">
+          <label for="nameInput">Daftar Nama Peserta</label>
+
+          <textarea
+            id="nameInput"
+            placeholder="Masukkan satu nama setiap baris"
+          >Andi
+Budi
+Citra
+Dina
+Eko
+Fajar
+Gita
+Hana
+Indra
+Joko
+Karin
+Lina</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="groupCount">Jumlah Kelompok</label>
+
+          <input
+            type="number"
+            id="groupCount"
+            min="2"
+            max="20"
+            value="3"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Nama Kelompok</label>
+
+          <div
+            class="group-name-list"
+            id="groupNameInputs"
+          ></div>
+
+          <small class="help-text">
+            Nama kelompok dapat diubah sebelum ataupun setelah spinner dibuat.
+          </small>
+        </div>
+
+        <div class="button-group">
+
+          <button class="btn-create" id="createButton">
+            Buat Spinner
+          </button>
+
+          <button class="btn-spin" hidden id="spinButton" disabled>
+            🎡 Putar Spinner
+          </button>
+
+          <button class="btn-all" id="randomAllButton" disabled>
+            Bagikan Semua Sekaligus
+          </button>
+
+          <button class="btn-reset" id="resetButton">
+            🔄 Reset
+          </button>
+
+        </div>
+
+        <div class="counter" id="participantCounter">
+          Belum ada data peserta.
+        </div>
+
+      </div>
+
+      <div class="panel spinner-area">
+
+        <div class="canvas-wrapper">
+          <canvas
+            id="wheelCanvas"
+            width="700"
+            height="700"
+          ></canvas>
+        </div>
+
+        <div class="status" id="statusText">
+          Masukkan nama peserta lalu klik <b>Buat Spinner</b>.
+        </div>
+
+        <div class="remaining-info" id="remainingInfo">
+          Peserta tersisa: 0
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="result-section">
+
+      <h2>Hasil Pembagian Kelompok</h2>
+
+      <div class="groups-container" id="groupsContainer">
+        <div class="empty-text">
+          Kelompok belum dibuat.
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const nameInput = document.getElementById("nameInput");
+    const groupCountInput = document.getElementById("groupCount");
+    const groupNameInputs = document.getElementById("groupNameInputs");
+
+    const createButton = document.getElementById("createButton");
+    const spinButton = document.getElementById("spinButton");
+    const randomAllButton =
+      document.getElementById("randomAllButton");
+    const resetButton = document.getElementById("resetButton");
+
+    const statusText = document.getElementById("statusText");
+    const remainingInfo = document.getElementById("remainingInfo");
+    const participantCounter =
+      document.getElementById("participantCounter");
+    const groupsContainer =
+      document.getElementById("groupsContainer");
+
+    const TWO_PI = Math.PI * 2;
+
+    const wheelColors = [
+      "#ef4444",
+      "#f97316",
+      "#eab308",
+      "#22c55e",
+      "#14b8a6",
+      "#06b6d4",
+      "#3b82f6",
+      "#6366f1",
+      "#8b5cf6",
+      "#a855f7",
+      "#d946ef",
+      "#ec4899"
+    ];
+
+    const groupColors = [
+      "#2563eb",
+      "#16a34a",
+      "#9333ea",
+      "#ea580c",
+      "#dc2626",
+      "#0891b2",
+      "#4f46e5",
+      "#be123c",
+      "#0f766e",
+      "#7c3aed"
+    ];
+
+    let participants = [];
+    let remainingParticipants = [];
+    let groups = [];
+    let groupNames = [];
+
+    let totalGroups = 0;
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    /*
+     * Membuat kolom nama kelompok berdasarkan
+     * jumlah kelompok yang dipilih.
+     */
+    function createGroupNameInputs() {
+      let requestedGroups = Number(groupCountInput.value);
+
+      if (!Number.isInteger(requestedGroups)) {
+        requestedGroups = 2;
+      }
+
+      requestedGroups = Math.max(
+        2,
+        Math.min(20, requestedGroups)
+      );
+
+      const oldNames = Array.from(
+        groupNameInputs.querySelectorAll("input")
+      ).map(input => input.value);
+
+      groupNameInputs.innerHTML = "";
+
+      for (let index = 0; index < requestedGroups; index++) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "group-name-item";
+
+        const number = document.createElement("div");
+        number.className = "group-number";
+        number.textContent = index + 1;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "group-name-input";
+        input.placeholder = `Nama kelompok ${index + 1}`;
+
+        input.value =
+          oldNames[index] ||
+          groupNames[index] ||
+          `Kelompok ${index + 1}`;
+
+        input.addEventListener("input", () => {
+          groupNames[index] =
+            input.value.trim() || `Kelompok ${index + 1}`;
+
+          if (groups.length > 0) {
+            renderGroups();
+          }
+        });
+
+        wrapper.appendChild(number);
+        wrapper.appendChild(input);
+
+        groupNameInputs.appendChild(wrapper);
+      }
+    }
+
+    function getGroupNames() {
+      return Array.from(
+        groupNameInputs.querySelectorAll("input")
+      ).map((input, index) => {
+        return input.value.trim() || `Kelompok ${index + 1}`;
+      });
+    }
+
+    function getNamesFromInput() {
+      const rawNames = nameInput.value
+        .split(/\n|,/)
+        .map(name => name.trim())
+        .filter(name => name !== "");
+
+      const duplicateCounter = {};
+
+      return rawNames.map(name => {
+        const key = name.toLowerCase();
+
+        duplicateCounter[key] =
+          (duplicateCounter[key] || 0) + 1;
+
+        if (duplicateCounter[key] === 1) {
+          return name;
+        }
+
+        return `${name} (${duplicateCounter[key]})`;
+      });
+    }
+
+    function shortenName(name, maximumLength = 14) {
+      if (name.length <= maximumLength) {
+        return name;
+      }
+
+      return name.substring(0, maximumLength - 3) + "...";
+    }
+
+    function createSpinner() {
+      const names = getNamesFromInput();
+      const requestedGroups = Number(groupCountInput.value);
+
+      if (names.length < 2) {
+        alert("Masukkan minimal 2 nama peserta.");
+        return;
+      }
+
+      if (
+        !Number.isInteger(requestedGroups) ||
+        requestedGroups < 2
+      ) {
+        alert("Jumlah kelompok minimal 2.");
+        return;
+      }
+
+      if (requestedGroups > names.length) {
+        alert(
+          "Jumlah kelompok tidak boleh melebihi jumlah peserta."
+        );
+        return;
+      }
+
+      participants = [...names];
+      remainingParticipants = [...names];
+
+      totalGroups = requestedGroups;
+      groupNames = getGroupNames();
+
+      groups = Array.from(
+        { length: totalGroups },
+        () => []
+      );
+
+      currentRotation = 0;
+      isSpinning = false;
+
+      spinButton.disabled = false;
+      randomAllButton.disabled = false;
+
+      statusText.innerHTML =
+        "Spinner sudah siap. Klik <b>PUTAR</b> di tengah spinner.";
+
+      updateInformation();
+      renderGroups();
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 285;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (remainingParticipants.length === 0) {
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, TWO_PI);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fill();
+
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#334155";
+        ctx.stroke();
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 30px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+          "Semua peserta",
+          centerX,
+          centerY - 20
+        );
+
+        ctx.fillText(
+          "sudah dibagikan",
+          centerX,
+          centerY + 25
+        );
+
+        return;
+      }
+
+      const segmentCount = remainingParticipants.length;
+      const arcSize = TWO_PI / segmentCount;
+
+      for (let index = 0; index < segmentCount; index++) {
+        const startAngle =
+          currentRotation + index * arcSize;
+
+        const endAngle = startAngle + arcSize;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+
+        ctx.arc(
+          centerX,
+          centerY,
+          radius,
+          startAngle,
+          endAngle
+        );
+
+        ctx.closePath();
+
+        ctx.fillStyle =
+          wheelColors[index % wheelColors.length];
+
+        ctx.fill();
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        drawSegmentName(
+          remainingParticipants[index],
+          startAngle,
+          endAngle,
+          centerX,
+          centerY,
+          radius,
+          segmentCount
+        );
+      }
+
+      drawCenterButton(centerX, centerY);
+      drawPointer(centerX, centerY, radius);
+    }
+
+    function drawSegmentName(
+      name,
+      startAngle,
+      endAngle,
+      centerX,
+      centerY,
+      radius,
+      segmentCount
+    ) {
+      const middleAngle = (startAngle + endAngle) / 2;
+
+      const textRadius =
+        segmentCount > 20
+          ? radius * 0.72
+          : radius * 0.68;
+
+      const x =
+        centerX + Math.cos(middleAngle) * textRadius;
+
+      const y =
+        centerY + Math.sin(middleAngle) * textRadius;
+
+      let fontSize = 19;
+
+      if (segmentCount > 12) {
+        fontSize = 15;
+      }
+
+      if (segmentCount > 20) {
+        fontSize = 12;
+      }
+
+      ctx.save();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${fontSize}px Arial`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.shadowColor = "rgba(0,0,0,0.6)";
+      ctx.shadowBlur = 4;
+
+      ctx.fillText(
+        shortenName(name, segmentCount > 18 ? 9 : 14),
+        x,
+        y
+      );
+
+      ctx.restore();
+    }
+
+    /*
+     * Menggambar tombol PUTAR di tengah spinner.
+     */
+    function drawCenterButton(centerX, centerY) {
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 75, 0, TWO_PI);
+
+      ctx.fillStyle = isSpinning ? "#e2e8f0" : "#ffffff";
+      ctx.fill();
+
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#1e293b";
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 24px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.fillText(
+        isSpinning ? "..." : "PUTAR",
+        centerX,
+        centerY
+      );
+
+      ctx.restore();
+    }
+
+    function drawPointer(centerX, centerY, radius) {
+      const pointerY = centerY - radius - 12;
+
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.moveTo(centerX, pointerY + 58);
+      ctx.lineTo(centerX - 30, pointerY);
+      ctx.lineTo(centerX + 30, pointerY);
+      ctx.closePath();
+
+      ctx.fillStyle = "#dc2626";
+      ctx.fill();
+
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /*
+     * Mengecek apakah pengguna mengeklik
+     * lingkaran PUTAR di tengah spinner.
+     */
+    function isCenterButtonClicked(event) {
+      const rect = canvas.getBoundingClientRect();
+
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      const mouseX =
+        (event.clientX - rect.left) * scaleX;
+
+      const mouseY =
+        (event.clientY - rect.top) * scaleY;
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+
+      const distance = Math.sqrt(
+        Math.pow(mouseX - centerX, 2) +
+        Math.pow(mouseY - centerY, 2)
+      );
+
+      return distance <= 85;
+    }
+
+    /*
+     * Mengubah kursor menjadi tangan saat
+     * berada di atas tombol PUTAR.
+     */
+    canvas.addEventListener("mousemove", event => {
+      if (
+        isCenterButtonClicked(event) &&
+        !isSpinning &&
+        remainingParticipants.length > 0
+      ) {
+        canvas.style.cursor = "pointer";
+      } else {
+        canvas.style.cursor = "default";
+      }
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      canvas.style.cursor = "default";
+    });
+
+    /*
+     * Spinner akan diputar saat tombol PUTAR
+     * di tengah diklik.
+     */
+    canvas.addEventListener("click", event => {
+      if (isCenterButtonClicked(event)) {
+        spinWheel();
+      }
+    });
+
+    function spinWheel() {
+      if (isSpinning) {
+        return;
+      }
+
+      if (remainingParticipants.length === 0) {
+        statusText.innerHTML =
+          "Semua peserta sudah dibagikan ke kelompok.";
+        return;
+      }
+
+      isSpinning = true;
+
+      spinButton.disabled = true;
+      randomAllButton.disabled = true;
+      createButton.disabled = true;
+
+      statusText.innerHTML = "🎡 Spinner sedang berputar...";
+
+      drawWheel();
+
+      const segmentCount = remainingParticipants.length;
+      const arcSize = TWO_PI / segmentCount;
+
+      const selectedIndex = Math.floor(
+        Math.random() * segmentCount
+      );
+
+      const targetAngle =
+        -Math.PI / 2 -
+        (selectedIndex + 0.5) * arcSize;
+
+      const currentNormalized =
+        ((currentRotation % TWO_PI) + TWO_PI) % TWO_PI;
+
+      const targetNormalized =
+        ((targetAngle % TWO_PI) + TWO_PI) % TWO_PI;
+
+      const extraTurns =
+        5 + Math.floor(Math.random() * 3);
+
+      const rotationDifference =
+        (
+          targetNormalized -
+          currentNormalized +
+          TWO_PI
+        ) % TWO_PI;
+
+      const totalRotation =
+        rotationDifference + extraTurns * TWO_PI;
+
+      const startingRotation = currentRotation;
+      const endingRotation =
+        startingRotation + totalRotation;
+
+      const animationDuration = 4200;
+      const startingTime = performance.now();
+
+      function animate(currentTime) {
+        const elapsedTime = currentTime - startingTime;
+
+        const progress = Math.min(
+          elapsedTime / animationDuration,
+          1
+        );
+
+        const easedProgress =
+          1 - Math.pow(1 - progress, 3);
+
+        currentRotation =
+          startingRotation +
+          totalRotation * easedProgress;
+
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentRotation = endingRotation;
+          finishSpin(selectedIndex);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function finishSpin(selectedIndex) {
+      const selectedParticipant =
+        remainingParticipants[selectedIndex];
+
+      const selectedGroupIndex =
+        getSmallestGroupIndex();
+
+      groups[selectedGroupIndex].push(
+        selectedParticipant
+      );
+
+      remainingParticipants.splice(
+        selectedIndex,
+        1
+      );
+
+      currentRotation = 0;
+      isSpinning = false;
+
+      renderGroups();
+      updateInformation();
+      drawWheel();
+
+      const selectedGroupName =
+        groupNames[selectedGroupIndex] ||
+        `Kelompok ${selectedGroupIndex + 1}`;
+
+      statusText.innerHTML = `
+        <span class="winner">
+          🎉 ${escapeHtml(selectedParticipant)}
+        </span>
+        <br>
+        Masuk ke <b>${escapeHtml(selectedGroupName)}</b>
+      `;
+
+      createButton.disabled = false;
+
+      if (remainingParticipants.length > 0) {
+        spinButton.disabled = false;
+        randomAllButton.disabled = false;
+      } else {
+        spinButton.disabled = true;
+        randomAllButton.disabled = true;
+
+        statusText.innerHTML +=
+          "<br><br>✅ Semua peserta telah dibagikan.";
+      }
+    }
+
+    function getSmallestGroupIndex() {
+      const groupSizes = groups.map(
+        group => group.length
+      );
+
+      const smallestSize = Math.min(...groupSizes);
+
+      const availableGroups = groupSizes
+        .map((size, index) => ({
+          size,
+          index
+        }))
+        .filter(group => group.size === smallestSize);
+
+      const randomGroup =
+        availableGroups[
+          Math.floor(
+            Math.random() * availableGroups.length
+          )
+        ];
+
+      return randomGroup.index;
+    }
+
+    function distributeAllParticipants() {
+      if (
+        isSpinning ||
+        remainingParticipants.length === 0
+      ) {
+        return;
+      }
+
+      const shuffledNames = [
+        ...remainingParticipants
+      ];
+
+      for (
+        let index = shuffledNames.length - 1;
+        index > 0;
+        index--
+      ) {
+        const randomIndex = Math.floor(
+          Math.random() * (index + 1)
+        );
+
+        [
+          shuffledNames[index],
+          shuffledNames[randomIndex]
+        ] = [
+          shuffledNames[randomIndex],
+          shuffledNames[index]
+        ];
+      }
+
+      shuffledNames.forEach(name => {
+        const selectedGroupIndex =
+          getSmallestGroupIndex();
+
+        groups[selectedGroupIndex].push(name);
+      });
+
+      remainingParticipants = [];
+      currentRotation = 0;
+
+      renderGroups();
+      updateInformation();
+      drawWheel();
+
+      spinButton.disabled = true;
+      randomAllButton.disabled = true;
+
+      statusText.innerHTML =
+        "✅ Seluruh peserta berhasil dibagikan secara acak dan merata.";
+    }
+
+    function renderGroups() {
+      groupsContainer.innerHTML = "";
+
+      if (groups.length === 0) {
+        groupsContainer.innerHTML = `
+          <div class="empty-text">
+            Kelompok belum dibuat.
+          </div>
+        `;
+
+        return;
+      }
+
+      groupNames = getGroupNames();
+
+      groups.forEach((group, index) => {
+        const groupCard = document.createElement("div");
+        groupCard.className = "group-card";
+
+        const groupColor =
+          groupColors[index % groupColors.length];
+
+        const currentGroupName =
+          groupNames[index] || `Kelompok ${index + 1}`;
+
+        const membersHtml = group.length > 0
+          ? `
+            <ol>
+              ${group
+                .map(member => `
+                  <li>${escapeHtml(member)}</li>
+                `)
+                .join("")}
+            </ol>
+          `
+          : `
+            <div class="empty-text">
+              Belum ada anggota
+            </div>
+          `;
+
+        groupCard.innerHTML = `
+          <div
+            class="group-title"
+            style="background: ${groupColor}"
+          >
+            ${escapeHtml(currentGroupName)}
+          </div>
+
+          ${membersHtml}
+        `;
+
+        groupsContainer.appendChild(groupCard);
+      });
+    }
+
+    function updateInformation() {
+      participantCounter.textContent =
+        `Jumlah peserta: ${participants.length} | ` +
+        `Jumlah kelompok: ${totalGroups}`;
+
+      remainingInfo.textContent =
+        `Peserta tersisa: ${remainingParticipants.length}`;
+    }
+
+    function escapeHtml(text) {
+      const element = document.createElement("div");
+      element.textContent = text;
+      return element.innerHTML;
+    }
+
+    function resetApplication() {
+      participants = [];
+      remainingParticipants = [];
+      groups = [];
+      groupNames = [];
+
+      totalGroups = 0;
+      currentRotation = 0;
+      isSpinning = false;
+
+      spinButton.disabled = true;
+      randomAllButton.disabled = true;
+      createButton.disabled = false;
+
+      groupCountInput.value = 3;
+      createGroupNameInputs();
+
+      statusText.innerHTML =
+        'Masukkan nama peserta lalu klik <b>Buat Spinner</b>.';
+
+      participantCounter.textContent =
+        "Belum ada data peserta.";
+
+      remainingInfo.textContent =
+        "Peserta tersisa: 0";
+
+      groupsContainer.innerHTML = `
+        <div class="empty-text">
+          Kelompok belum dibuat.
+        </div>
+      `;
+
+      drawWheel();
+    }
+
+    groupCountInput.addEventListener(
+      "input",
+      createGroupNameInputs
+    );
+
+    createButton.addEventListener(
+      "click",
+      createSpinner
+    );
+
+    spinButton.addEventListener(
+      "click",
+      spinWheel
+    );
+
+    randomAllButton.addEventListener(
+      "click",
+      distributeAllParticipants
+    );
+
+    resetButton.addEventListener(
+      "click",
+      resetApplication
+    );
+
+    createGroupNameInputs();
+    drawWheel();
+  </script>
+
+</body>
+</html>
